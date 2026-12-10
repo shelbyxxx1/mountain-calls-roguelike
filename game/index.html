@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b151e">
+  <link rel="icon" href="data:,">
+  <title>Nine Ridges — when the mountain calls</title>
+  <style>
+    :root { color-scheme: dark; --bg:#0b151e; --panel:#101e28; --line:#2a3c47; --ink:#dedfce; --muted:#8b9b9f; --gold:#edc58b; --mint:#9ec5ad; --red:#ec9b87; --mono:'DejaVu Sans Mono','Liberation Mono',monospace; }
+    * { box-sizing:border-box; }
+    body { margin:0; background:var(--bg); color:var(--ink); font-family:var(--mono); background-image:radial-gradient(ellipse at 30% 0%,#192b35 0,transparent 60%); }
+    button { font:inherit; }
+    .page { width:min(1280px,100%); padding:16px 24px 10px; margin:auto; }
+    .masthead { height:80px; display:flex; justify-content:space-between; align-items:flex-start; border-bottom:1px solid var(--line); margin-bottom:12px; }
+    .eyebrow { color:var(--gold); font-size:10px; letter-spacing:2.6px; margin-bottom:8px; }
+    h1 { font:normal 38px/1 Georgia,serif; letter-spacing:2px; margin:0; color:#f0ead6; }
+    h1 span { font:italic 18px Georgia,serif; color:#adb9b7; letter-spacing:0; margin-left:10px; }
+    .header-right { text-align:right; display:flex; gap:20px; align-items:center; padding-top:2px; }
+    .mountains { color:#728d97; font:12px/14px var(--mono); margin:0; text-align:left; }
+    .edition { font-size:10px; line-height:1.9; letter-spacing:1px; color:var(--muted); }
+    .edition strong { display:block; color:var(--gold); font-size:12px; letter-spacing:2px; }
+    .layout { display:grid; grid-template-columns:minmax(0,1fr) 398px; gap:16px; height:620px; }
+    .map-panel { border:1px solid var(--line); background:#0e1b25; box-shadow:0 12px 35px #0003; overflow:hidden; display:flex; flex-direction:column; }
+    .map-head { height:48px; flex:none; display:flex; justify-content:space-between; align-items:center; padding:0 18px; border-bottom:1px solid var(--line); background:#13232d; }
+    .map-head h2 { font:normal 21px Georgia,serif; margin:0; color:#e5e0cd; }
+    .region-index { color:var(--gold); font:12px var(--mono); margin-right:12px; }
+    .map-code { font-size:10px; letter-spacing:1px; color:var(--muted); }
+    .route-banner { height:28px; flex:none; display:flex; align-items:center; justify-content:space-between; padding:0 18px; font-size:10px; letter-spacing:1.3px; color:#a6b6b7; background:#172731; border-bottom:1px solid #253842; }
+    .route-banner.return { background:#382c2b; color:#f0be9b; border-color:#785347; }
+    .route-banner strong { font-weight:normal; color:var(--gold); }
+    .map-viewport { position:relative; flex:1; display:flex; align-items:center; justify-content:center; min-height:0; background:radial-gradient(ellipse,#162632 0%,#0e1a24 80%); }
+    #map { white-space:nowrap; font:21px/18px var(--mono); user-select:none; padding:0; }
+    .map-row { height:18px; }
+    .cell { display:inline-block; width:16px; height:18px; text-align:center; vertical-align:top; }
+    .cell.ice { background:#21445240; }
+    .cell.fog { background:#42345536; }
+    .cell.water { background:#26506648; }
+    .cell.high { background:#6b5b3020; }
+    .cell.player { color:#ffd288!important; background:#a3773438; box-shadow:0 0 12px #efbe6d32; font-weight:bold; }
+    .cell.enemy { font-weight:bold; }
+    .cell.gear,.cell.quest { text-shadow:0 0 10px #ebd48c50; font-weight:bold; }
+    .cell.warning { background:#b66d4144; }
+    .map-foot { height:49px; flex:none; padding:7px 17px; border-top:1px solid var(--line); display:flex; gap:12px; align-items:center; font-size:10px; line-height:1.7; color:#a9b5b5; }
+    .legend { display:flex; flex-wrap:wrap; gap:0 13px; }
+    .legend b { font-size:13px; font-weight:normal; margin-right:4px; }
+    .map-foot .legend-note { border-left:1px solid var(--line); padding-left:12px; color:var(--gold); font-size:11px; width:155px; flex:none; }
+    .hud { display:grid; grid-template-rows:42px 102px 130px 43px 142px 1fr; gap:7px; min-height:0; }
+    .hud-meta { display:flex; flex-direction:column; justify-content:space-between; padding:1px 1px; }
+    .meta-top { display:flex; justify-content:space-between; color:#adbcbd; font-size:12px; }
+    .meta-top b { color:var(--gold); font-weight:normal; }
+    .region-label { font-size:14px; color:#e2e4d5; }
+    .region-label span { color:var(--muted); font-size:11px; }
+    .panel { border:1px solid var(--line); background:#111f29; padding:10px 12px; overflow:hidden; }
+    .section-label { font-size:10px; letter-spacing:1.6px; color:var(--muted); margin:0 0 6px; display:flex; justify-content:space-between; }
+    .quest-panel { border-left:2px solid var(--gold); padding-top:8px; padding-bottom:8px; }
+    .quest-title { color:var(--gold); font-size:14px; letter-spacing:.4px; margin-bottom:7px; }
+    .done-tag { color:var(--mint); font-size:10px; float:right; border:1px solid #4d6f5e; padding:1px 5px; }
+    .clue { font-size:12px; line-height:1.5; color:#d1d8d2; }
+    .clue b { color:#8cbdc5; font-size:10px; letter-spacing:1px; margin-right:5px; }
+    .inventory { display:grid; grid-template-columns:minmax(0,1fr) 118px; gap:10px; padding:8px 11px; }
+    .gear-list { display:flex; flex-direction:column; gap:5px; }
+    .gear-row { font-size:13px; line-height:14px; color:#657b85; display:flex; gap:6px; align-items:center; white-space:nowrap; }
+    .gear-row.carried { color:#c7d7bc; }
+    .gear-row .check { color:#52705f; width:9px; }
+    .gear-row.carried .check { color:#c1d7a6; }
+    .gear-row small { font-size:10px; margin-left:auto; color:#81979c; }
+    .gear-row.carried small { color:#a8c1c0; }
+    .overview { border-left:1px solid var(--line); padding-left:10px; }
+    .overview .section-label { letter-spacing:.6px; font-size:9px; }
+    .mini-grid { display:grid; grid-template-columns:repeat(3,29px); gap:4px 6px; }
+    .mini-cell { height:23px; border:1px solid #2d424d; text-align:center; font-size:13px; line-height:21px; color:#647d87; position:relative; }
+    .mini-cell:not(:nth-child(3n))::after { content:''; width:6px; height:1px; background:#47606b; position:absolute; right:-7px; top:10px; }
+    .mini-cell:nth-child(-n+6)::before { content:''; height:4px; width:1px; background:#47606b; position:absolute; bottom:-5px; left:13px; }
+    .mini-cell.visited { background:#283c43; color:#c2d0c8; }
+    .mini-cell.current { background:#6c5734; color:#ffe0a4; border-color:#cba874; }
+    .mini-cell.objective { color:#f2ca83; border-color:#8e7750; }
+    .mini-note { font-size:9px; margin-top:5px; color:#9baeb0; line-height:1.3; }
+    .vitals { display:grid; grid-template-columns:1.25fr 1fr; gap:15px; padding:6px 11px; }
+    .bar-label { display:flex; justify-content:space-between; font-size:10px; margin-bottom:5px; color:#a9b8b6; }
+    .bar-label strong { font-weight:normal; color:#dee1cb; }
+    .bar { height:6px; background:#2e3538; }
+    .bar i { display:block; height:100%; background:#d99b80; }
+    .stamina i { background:#91b8bf; }
+    .encounter { padding:8px 11px; border-color:#655342; background:linear-gradient(110deg,#2a2826,#18262c); }
+    .encounter .section-label { color:#d6b38c; margin-bottom:7px; letter-spacing:.9px; }
+    .enemy-health { color:#f0ad95; font-size:10px; letter-spacing:0; }
+    .option { display:grid; grid-template-columns:20px 108px 1fr; align-items:center; height:24px; gap:4px; }
+    .option kbd { font-size:11px; color:var(--gold); background:#4c4131; border:1px solid #7c6545; text-align:center; padding:2px; }
+    .option strong { font-size:12px; color:#e8ddc6; font-weight:normal; letter-spacing:.1px; }
+    .option span { font-size:11px; color:#bec9c5; white-space:nowrap; }
+    .field-note { font-size:12px; color:#b9c7c4; line-height:1.7; }
+    .field-note b { color:var(--gold); font-weight:normal; }
+    .log-panel { padding:8px 11px; }
+    .log-panel .section-label { margin-bottom:4px; }
+    .log-line { display:flex; gap:8px; font-size:11px; line-height:1.55; margin-top:3px; color:#aebcbd; }
+    .log-line time { font-size:9px; padding-top:2px; color:#607b88; flex:none; width:23px; }
+    .log-line.gold { color:#e9c48c; }
+    .log-line.good { color:#b3cdb2; }
+    .log-line.danger { color:#e8ac97; }
+    .log-line.wind { color:#a6ced4; }
+    .footer { margin-top:12px; }
+    .controls { display:flex; justify-content:space-between; color:#b8c4c1; font-size:11px; padding-bottom:9px; border-bottom:1px solid var(--line); }
+    .controls b { color:var(--gold); font-weight:normal; }
+    .credits { display:flex; justify-content:space-between; color:#7f959e; font-size:9px; margin-top:8px; letter-spacing:.15px; }
+    #phase-footer { color:#bda67f; }
+    #overlay { position:absolute; inset:0; pointer-events:none; display:flex; align-items:center; justify-content:center; }
+    #overlay:empty { display:none; }
+    .outcome { width:610px; background:#12232bf7; border:1px solid #b39462; box-shadow:0 18px 50px #0009; text-align:center; padding:22px 30px; position:relative; }
+    .outcome::before,.outcome::after { position:absolute; color:#b39462; content:'+'; top:-10px; left:-5px; font-size:18px; }
+    .outcome::after { left:auto; right:-5px; }
+    .summit-art { font:12px/13px var(--mono); color:#9bb6b7; margin:5px 0 8px; }
+    .outcome h2 { font:normal 42px Georgia,serif; color:#f1d49b; letter-spacing:2px; margin:9px 0; }
+    .outcome.dead { border-color:#c58f7f; }
+    .outcome.dead h2 { color:#e9a38d; font-size:35px; }
+    .outcome .kicker { color:var(--gold); font-size:10px; letter-spacing:2px; }
+    .outcome .summary { color:#b5c8c6; font:italic 15px Georgia,serif; margin:8px 0 18px; }
+    .outcome-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:13px 16px; border-top:1px solid #3b5055; border-bottom:1px solid #3b5055; padding:15px 0; margin-bottom:13px; }
+    .outcome-grid span { display:block; color:#8fa7af; font-size:9px; letter-spacing:1px; margin-bottom:5px; }
+    .outcome-grid strong { color:#e8ddbc; font-size:16px; font-weight:normal; }
+    .outcome-gear { font-size:10px; line-height:1.7; color:#b9cbb8; }
+    .retry { font-size:12px; color:#efd19c; margin-top:14px; }
+    .help { text-align:left; padding:24px 28px; }
+    .help h2 { font-size:30px; margin:0 0 15px; }
+    .help p { font-size:12px; line-height:1.65; color:#c3d0c9; }
+    .help b { color:var(--gold); }
+    .help .help-grid { display:grid; grid-template-columns:1fr 1fr; gap:0 20px; }
+    @media (max-width:1050px) { .page { min-width:1000px; padding-left:14px; padding-right:14px; } .layout { grid-template-columns:minmax(0,1fr) 370px; } .cell { width:12.5px; } #map { font-size:18px; } h1 span { font-size:14px; } .option { grid-template-columns:18px 99px 1fr; } .option span { font-size:9px; } }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <header class="masthead">
+      <div><div class="eyebrow">AN ORIGINAL ASCII ROGUELIKE · ONE LIFE · NINE CONNECTED REGIONS</div><h1>NINE RIDGES <span>— when the mountain calls</span></h1></div>
+      <div class="header-right"><pre class="mountains">       /\     /\
+   /\ /  \_/\/  \
+__/  V           \__</pre><div class="edition"><strong>THE WAY BACK</strong>IS NEVER THE WAY IN.</div></div>
+    </header>
+    <main class="layout">
+      <section class="map-panel" aria-label="Mountain pass map">
+        <div class="map-head"><h2 id="map-title">The pass awaits</h2><span class="map-code">FIELD MAP / 46 × 27</span></div>
+        <div id="route-banner" class="route-banner"></div>
+        <div class="map-viewport"><div id="map" role="img" aria-label="ASCII region map"></div><div id="overlay" aria-live="polite"></div></div>
+        <div class="map-foot"><div id="legend" class="legend"></div><div id="map-note" class="legend-note"></div></div>
+      </section>
+      <aside class="hud" aria-label="Permanent expedition HUD">
+        <div id="hud-meta" class="hud-meta"></div>
+        <section id="quest-panel" class="panel quest-panel"></section>
+        <section id="inventory" class="panel inventory"></section>
+        <section id="vitals" class="panel vitals"></section>
+        <section id="encounter" class="panel encounter"></section>
+        <section id="log" class="panel log-panel" aria-live="polite"></section>
+      </aside>
+    </main>
+    <footer class="footer">
+      <div class="controls"><span><b>MOVE</b> Arrows / WASD / hjkl &nbsp; <b>WAIT</b> . / Space &nbsp; <b>1–4</b> tactics &nbsp; <b>g</b> collect</span><span><b>Shift+H</b> help &nbsp; <b>R</b> retry seed &nbsp; <b>N</b> new seed</span></div>
+      <div class="credits"><span id="credits">Art: original ASCII + CSS drawn for Nine Ridges — no external assets.</span><span id="phase-footer">NO SAVES. NO SECOND LIFE.</span></div>
+    </footer>
+  </div>
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>
